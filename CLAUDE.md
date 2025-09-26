@@ -12,117 +12,174 @@ This is a **PDF Library Management Ecosystem** - a Python desktop application th
 
 ## Architecture
 
-The codebase is organized into 3 main modules that can work independently or as an integrated workflow:
+The codebase consists of two main layers:
 
-### Core Modules
+### Integration Layer (Main Programs)
 
-- **`1_duplicados_mod/`** - Duplicate detection module
-  - `duplicate_detector.py` - Main duplicate detection engine with multiple algorithms (hash, size, name, hybrid methods)
-  - `ejemplo_duplicate_detector.py` - Usage examples and demonstrations
+- **`menu_ascii.py`** - Primary entry point with interactive menu (ASCII-compatible for Windows)
+- **`main.py`** - Full-featured menu with Unicode/emoji support
+- **`fase1_deteccion_duplicados.py`** - Standalone Phase 1 execution
+- **`fase2_clasificacion_ia.py`** - Standalone Phase 2 execution with Gemini AI
+- **`fase3_organizacion_metadatos.py`** - Standalone Phase 3 execution
 
-- **`2_clasificacion_mod/`** - AI-powered PDF classification module
-  - `pdf_classification_engine.py` - Main classification engine using Google Gemini AI
+### Core Modules (Reusable Libraries)
+
+- **`1_duplicados_mod/`** - Duplicate detection engine
+  - `duplicate_detector.py` - Multi-algorithm duplicate detection (hash, size, hybrid)
+  - `ejemplo_duplicate_detector.py` - Usage examples
+
+- **`2_clasificacion_mod/`** - AI-powered PDF classification
+  - `pdf_classification_engine.py` - Google Gemini AI classification engine
   - `ejemplo_pdf_classification_engine.py` - Usage examples
-  - `PDF_CLASSIFICATION_ENGINE_README.md` - Comprehensive module documentation
 
-- **`3_keywords_mod/`** - PDF metadata manipulation module
-  - `pdf_metadata_tools.py` - Tools for reading/writing PDF metadata and keywords
-  - `ejemplo_uso_modulo.py` - Usage examples
-  - `test_pdf_metadata_tools.py` - Test suite for metadata functionality
+- **`3_keywords_mod/`** - PDF metadata manipulation
+  - `pdf_metadata_tools.py` - Safe PDF metadata read/write operations
+  - `test_pdf_metadata_tools.py` - Comprehensive test suite
 
-### Integration Workflow
+### Additional Files
 
-The recommended workflow orchestrates the three modules in sequence:
-1. **Duplicate Detection** → Clean collection of unique PDFs
-2. **AI Classification** → Hierarchical categorization (General Theme → Subtopic → Specific Topic)
-3. **Metadata Embedding** → Physical organization + permanent keyword injection into PDF metadata
-
-## Dependencies
-
-The project requires these Python libraries:
-- `PyMuPDF` (fitz) - PDF text extraction and processing
-- `google-generativeai` - Google Gemini API for AI classification
-- `python-dotenv` - Environment variable management for API keys
-- `PyPDF2` - PDF metadata manipulation
-- `colorama` - Terminal color output
-- `rich` - Enhanced terminal formatting
+ **`fase2_clasificacion_ollama.py`** - Alternative implementation (legacy)
+ **`motor_clasificacion_ollama.py`** - Alternative engine implementation (legacy)
+ ** Various `test_`**  files for testing specific functionalities
 
 ## Development Commands
 
-### Installation
+### Primary Application Entry Points
+
 ```bash
-pip install PyMuPDF google-generativeai python-dotenv PyPDF2 colorama rich
+# Recommended: ASCII-compatible menu (Windows safe)
+python menu_ascii.py
+
+# Full-featured menu (requires UTF-8 terminal support)
+python main.py
+
+# Direct phase execution
+python fase1_deteccion_duplicados.py
+python fase2_clasificacion_ia.py  # Requires OLLAMA local server
+python fase3_organizacion_metadatos.py
 ```
 
-### Running Individual Modules
+### Testing & Validation
+
 ```bash
-# Test duplicate detection
+
+# Core functionality tests
+python test_fase1_simple.py          # Phase 1 duplicate detection
+python test_fase2_simple.py          # Phase 2 AI classification
+python test_integracion_completa.py  # End-to-end integration
+python test_menu.py                  # Menu system validation
+
+# Module-specific tests
 python 1_duplicados_mod/ejemplo_duplicate_detector.py
-
-# Test PDF classification
 python 2_clasificacion_mod/ejemplo_pdf_classification_engine.py
-
-# Test metadata tools
 python 3_keywords_mod/test_pdf_metadata_tools.py
+
+# Experimental features
+python test_integracion_ollama.py    # Local AI testing
+python test_gemma_integration.py     # Gemma model testing
 ```
 
-### Configuration
+### Installation & Setup
+```bash
+# Install required dependencies
+pip install PyMuPDF requests PyPDF2 colorama rich
 
-Create a `.env` file in the project root with your Google Gemini API keys:
+# Install and start OLLAMA local server
+# Download from: https://ollama.ai
+ollama pull llama3.2  # or another model
 ```
-GOOGLE_API_KEY=your_primary_key_here
-GOOGLE_API_KEY_1=backup_key_1
-GOOGLE_API_KEY_2=backup_key_2
+
+### Configuration Setup
+```bash
+# Start OLLAMA server (required for Phase 2)
+ollama serve
+
+# Pull a compatible model
+ollama pull gemma2
+# or
+ollama pull llama3.2
+
+# System config is auto-generated in ecosystem_config.json
 ```
 
-The system supports automatic API key rotation when quotas are exceeded.
+## Key Technical Architecture
 
-## Key Technical Details
+### Workflow Integration
 
-### Classification Engine Features
-- **Hierarchical 3-level classification**: General Topic → Subtopic → Specific Topic
-- **Optimized batch processing**: Configurable batch sizes for API efficiency
-- **Automatic API key rotation**: Handles multiple keys with failover
-- **Robust error handling**: Continues processing even with individual file failures
-- **Multiple export formats**: JSON and CSV with comprehensive metadata
+The system orchestrates three phases that can run independently or sequentially:
 
-### Duplicate Detection Methods
-- **Hash-based**: MD5/SHA256 content comparison
-- **Size-based**: File size comparison for quick filtering
-- **Name-based**: Filename similarity detection
-- **Hybrid**: Optimized combination of size + hash for efficiency
+1. **Duplicate Detection** → Produces `archivos_unicos_TIMESTAMP.json`
+2. **AI Classification** → Consumes unique files, produces classification metadata
+3. **Metadata Embedding** → Applies classification to PDF metadata and organizes files
 
-### Metadata Management
-- **Safe PDF metadata manipulation**: Read/write keywords without file corruption
-- **Validation**: Ensures metadata format compliance
-- **Batch operations**: Process multiple files efficiently
-- **Error recovery**: Handles protected or corrupted files gracefully
+### State Management
 
-## Import Patterns
+- **`ecosystem_config.json`** - Persistent user preferences and directory history
+- **`logs/`** - Comprehensive logging for all operations
+- **Output files** - JSON/CSV exports with complete operation metadata
 
-All modules are designed to be importable and reusable:
+### Local AI Management
+
+- OLLAMA local server integration
+- Multiple model support (Llama, Gemma, Mistral, etc.)
+- No API keys or quotas required
+
+### Error Recovery & Logging
+
+- **`ecosystem_logger.py`** - Centralized logging system
+- Graceful handling of corrupted PDFs and permission errors
+- Session-based operation tracking with rollback capabilities
+
+## Module Import Patterns
 
 ```python
-# Duplicate detection
+# Integration layer imports
+from fase1_deteccion_duplicados import main as run_phase1
+from fase2_clasificacion_ia import main as run_phase2
+
+# Core module imports
 from duplicate_detector import DuplicateDetector
+from pdf_classification_engine import PDFClassificationEngine
+from pdf_metadata_tools import PDFMetadataManager
+
+# Usage examples
 detector = DuplicateDetector()
 duplicates = detector.find_duplicates('/path/to/pdfs')
 
-# PDF classification
-from pdf_classification_engine import PDFClassificationEngine
-engine = PDFClassificationEngine(api_key="your_key")
+engine = PDFClassificationEngine(modelo="gemma2")
 result = engine.classify_single_pdf("document.pdf")
-
-# Metadata tools
-from pdf_metadata_tools import PDFMetadataManager
-manager = PDFMetadataManager()
-keywords = manager.read_keywords("document.pdf")
 ```
 
-## File Structure Notes
+## Platform Compatibility
 
-- Each module contains example files demonstrating proper usage patterns
-- Documentation files provide comprehensive API references
-- Test files validate core functionality
-- All Python files include shebang `#!/usr/bin/env python3` for direct execution
-- Modules follow consistent error handling and logging patterns
+
+### Windows-Specific Considerations
+
+- Use `menu_ascii.py` for maximum compatibility
+- UTF-8 encoding issues resolved in ASCII version
+- Path handling uses `pathlib` for cross-platform support
+
+### Terminal Requirements
+
+- **`menu_ascii.py`** - Works in any Windows terminal
+- **`main.py`** - Requires UTF-8 capable terminal for emoji display
+- Colorama provides cross-platform color support
+
+## Configuration Files
+
+### `ecosystem_config.json` (Auto-generated)
+
+```json
+{
+  "ultimo_directorio": "/recent/path",
+  "metodo_deteccion_preferido": "hybrid",
+  "usar_colores": true,
+  "api_keys_configuradas": false,
+  "historial_directorios": ["/path1", "/path2"]
+}
+```
+
+OLLAMA Requirements
+- OLLAMA server running on localhost:11434
+- At least one language model installed (gemma2, llama3.2, mistral, etc.)
+- Adequate system resources (4GB+ RAM recommended)

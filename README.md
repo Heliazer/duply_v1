@@ -5,7 +5,7 @@ Un sistema completo para transformar bibliotecas PDF desorganizadas en coleccion
 ## 🚀 Características Principales
 
 - **🔍 Detección de Duplicados**: Encuentra y gestiona archivos PDF duplicados con algoritmos híbridos optimizados
-- **🤖 Clasificación por IA**: Clasifica documentos automáticamente usando Google Gemini AI (próximamente)
+- **🤖 Clasificación por IA**: Clasifica documentos automáticamente usando OLLAMA local
 - **📚 Organización Automática**: Estructura física de carpetas y metadatos embebidos (próximamente)
 - **🎯 Menú Interactivo**: Interfaz unificada para todas las funcionalidades
 - **⚙️ Configuración Persistente**: Sistema de configuración que recuerda tus preferencias
@@ -18,11 +18,12 @@ Un sistema completo para transformar bibliotecas PDF desorganizadas en coleccion
 
 ### Dependencias Python
 ```bash
-pip install PyMuPDF google-generativeai python-dotenv colorama PyPDF2 rich
+pip install PyMuPDF requests colorama PyPDF2 rich
 ```
 
-### Opcional
-- API Key de Google Gemini (para la Fase 2 de clasificación por IA)
+### Requisitos para IA
+- OLLAMA instalado y ejecutándose (descargar de: https://ollama.ai)
+- Al menos un modelo instalado: `ollama pull gemma2` o `ollama pull llama3.2`
 
 ## 🚀 Instalación y Uso
 
@@ -32,7 +33,11 @@ pip install PyMuPDF google-generativeai python-dotenv colorama PyPDF2 rich
 cd ecosistema-pdf
 
 # Instalar dependencias
-pip install PyMuPDF google-generativeai python-dotenv colorama PyPDF2 rich
+pip install PyMuPDF requests colorama PyPDF2 rich
+
+# Instalar y configurar OLLAMA
+# Descargar de: https://ollama.ai
+ollama pull gemma2
 ```
 
 ### 2. Ejecución
@@ -47,12 +52,13 @@ python menu_ascii.py
 python fase1_deteccion_duplicados.py
 ```
 
-### 3. Configuración de API Keys (Opcional)
-Si planeas usar la clasificación por IA, configura tus API keys:
+### 3. Configuración de OLLAMA
+Para usar la clasificación por IA, asegúrate de que OLLAMA esté funcionando:
 
-1. Obtén una API key en: https://makersuite.google.com/app/apikey
-2. Ejecúta el menú principal y ve a "Configuración del sistema"
-3. Selecciona "Configurar API Keys de Google Gemini"
+1. Instala OLLAMA desde: https://ollama.ai
+2. Ejecuta el servidor: `ollama serve`
+3. Instala un modelo: `ollama pull gemma2`
+4. Verifica en el menú: "Configuración del sistema" → "Configurar y probar OLLAMA local"
 
 ## 📖 Guía de Uso
 
@@ -70,10 +76,10 @@ El sistema se ejecuta a través de un menú interactivo que ofrece las siguiente
   - Opciones de gestión: automática, manual, cuarentena
   - Genera lista de archivos únicos
 
-- **Opción 3**: **Fase 2 - Clasificación por IA** (🔄 Próximamente)
-  - Análisis de contenido con Google Gemini
+- **Opción 3**: **Fase 2 - Clasificación por IA** (✅ Disponible)
+  - Análisis de contenido con OLLAMA local
   - Clasificación jerárquica automática
-  - Reportes detallados
+  - Sin límites ni restricciones de uso
 
 - **Opción 4**: **Fase 3 - Organización y Metadatos** (🔄 Próximamente)
   - Organización física en carpetas
@@ -196,14 +202,19 @@ El sistema mantiene automáticamente un archivo de configuración con:
 }
 ```
 
-### Archivo .env (Opcional)
+### OLLAMA (Requerido para Fase 2)
 Para la clasificación por IA:
 
-```env
-# API Keys de Google Gemini
-GOOGLE_API_KEY=tu_api_key_principal
-GOOGLE_API_KEY_1=api_key_backup_1
-GOOGLE_API_KEY_2=api_key_backup_2
+```bash
+# Instalar OLLAMA
+curl -fsSL https://ollama.ai/install.sh | sh
+
+# Ejecutar servidor
+ollama serve
+
+# Instalar modelos
+ollama pull gemma2
+ollama pull llama3.2
 ```
 
 ## 📊 Salidas del Sistema
@@ -274,10 +285,10 @@ El sistema genera logs detallados que incluyen:
 ## 🔮 Próximas Funcionalidades
 
 ### Fase 2: Clasificación por IA
-- ✅ Módulo base implementado
-- 🔄 Integración con el menú principal
-- 🔄 Procesamiento en lotes optimizado
-- 🔄 Clasificación jerárquica de 3 niveles
+- ✅ Módulo base implementado con OLLAMA
+- ✅ Integración con el menú principal
+- ✅ Procesamiento en lotes sin límites
+- ✅ Clasificación jerárquica de 3 niveles
 
 ### Fase 3: Organización y Metadatos
 - ✅ Módulo base implementado

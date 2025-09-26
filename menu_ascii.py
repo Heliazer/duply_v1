@@ -8,7 +8,7 @@ Version ASCII compatible con Windows.
 
 Funcionalidades integradas:
 - Fase 1: Deteccion y gestion de duplicados
-- Fase 2: Clasificacion por IA (proximamente)
+- Fase 2: Clasificacion por IA local con OLLAMA
 - Fase 3: Organizacion y metadatos (proximamente)
 - Utilidades y configuracion
 
@@ -64,7 +64,7 @@ class EcosistemaPDFMenu:
             'directorio_preferido_salida': '',
             'metodo_deteccion_preferido': 'hybrid',
             'usar_colores': COLORS_AVAILABLE,
-            'api_keys_configuradas': False,
+            'ollama_configurado': False,
             'historial_directorios': []
         }
 
@@ -138,7 +138,8 @@ class EcosistemaPDFMenu:
         print(f"{Fore.WHITE}FASES INDIVIDUALES:{Style.RESET_ALL}")
         print(f"  {Fore.LIGHTBLUE_EX}2.{Style.RESET_ALL} Fase 1: Deteccion de duplicados")
         print(f"  {Fore.LIGHTBLUE_EX}3.{Style.RESET_ALL} Fase 2: Clasificacion por IA {Fore.GREEN}[DISPONIBLE]{Style.RESET_ALL}")
-        print(f"  {Fore.LIGHTBLUE_EX}4.{Style.RESET_ALL} Fase 3: Organizacion y metadatos {Fore.YELLOW}(Proximamente){Style.RESET_ALL}")
+        print(f"  {Fore.LIGHTBLUE_EX}3b.{Style.RESET_ALL} Fase 2: Clasificacion con OLLAMA {Fore.CYAN}[LOCAL - SIN LIMITES]{Style.RESET_ALL}")
+        print(f"  {Fore.LIGHTBLUE_EX}4.{Style.RESET_ALL} Fase 3: Organizacion y metadatos {Fore.GREEN}[DISPONIBLE]{Style.RESET_ALL}")
         print()
 
         print(f"{Fore.WHITE}UTILIDADES:{Style.RESET_ALL}")
@@ -178,29 +179,38 @@ class EcosistemaPDFMenu:
         print(f"\n{Fore.CYAN}[2/3] Ejecutando Fase 2: Clasificacion por IA...{Style.RESET_ALL}")
         resultado_fase2 = self.ejecutar_fase2()
 
-        # Fase 3 (proximamente)
-        print(f"\n{Fore.YELLOW}[3/3] Fase 3: Organizacion fisica (proximamente){Style.RESET_ALL}")
+        # Ejecutar Fase 3
+        if resultado_fase1 and resultado_fase2:
+            print(f"\n{Fore.CYAN}[3/3] Ejecutando Fase 3: Organizacion fisica y metadatos...{Style.RESET_ALL}")
+            resultado_fase3 = self.ejecutar_fase3()
+        else:
+            resultado_fase3 = False
 
         # Resumen final
-        if resultado_fase1 and resultado_fase2:
+        if resultado_fase1 and resultado_fase2 and resultado_fase3:
             self.session_data['operaciones_realizadas'].append({
                 'timestamp': datetime.now().isoformat(),
                 'operacion': 'flujo_completo',
-                'fases_completadas': [1, 2],
+                'fases_completadas': [1, 2, 3],
                 'estado': 'exitoso'
             })
-            print(f"\n{Fore.GREEN}[OK] Flujo completo ejecutado exitosamente{Style.RESET_ALL}")
+            print(f"\n{Fore.GREEN}{Style.BRIGHT}[OK] ¡FLUJO COMPLETO EJECUTADO EXITOSAMENTE!{Style.RESET_ALL}")
             print(f"{Fore.GREEN}✓ Fase 1: Duplicados detectados y gestionados{Style.RESET_ALL}")
             print(f"{Fore.GREEN}✓ Fase 2: Documentos clasificados por IA{Style.RESET_ALL}")
-            print(f"{Fore.YELLOW}○ Fase 3: Pendiente (organizacion fisica){Style.RESET_ALL}")
+            print(f"{Fore.GREEN}✓ Fase 3: Biblioteca organizada y con metadatos{Style.RESET_ALL}")
+            print(f"\n{Fore.CYAN}¡Su biblioteca PDF ha sido completamente transformada!{Style.RESET_ALL}")
         else:
             print(f"\n{Fore.YELLOW}[INFO] Flujo parcialmente completado{Style.RESET_ALL}")
             if resultado_fase1:
                 print(f"{Fore.GREEN}✓ Fase 1: Completada{Style.RESET_ALL}")
             if resultado_fase2:
                 print(f"{Fore.GREEN}✓ Fase 2: Completada{Style.RESET_ALL}")
+            if resultado_fase3:
+                print(f"{Fore.GREEN}✓ Fase 3: Completada{Style.RESET_ALL}")
             if not resultado_fase2:
                 print(f"{Fore.RED}✗ Fase 2: No completada{Style.RESET_ALL}")
+            if not resultado_fase3 and resultado_fase2:
+                print(f"{Fore.RED}✗ Fase 3: No completada{Style.RESET_ALL}")
 
         input(f"\n{Fore.CYAN}Presione Enter para continuar...{Style.RESET_ALL}")
 
@@ -286,16 +296,91 @@ class EcosistemaPDFMenu:
             input(f"\n{Fore.CYAN}Presione Enter para continuar...{Style.RESET_ALL}")
             return False
 
+    def ejecutar_fase2_ollama(self):
+        """Ejecuta la Fase 2: Clasificacion por IA con OLLAMA local."""
+        print(f"\n{Fore.BLUE}{Style.BRIGHT}FASE 2: CLASIFICACION CON OLLAMA LOCAL{Style.RESET_ALL}")
+        print("="*60)
+        print(f"{Fore.CYAN}Ventajas de OLLAMA:{Style.RESET_ALL}")
+        print(f"  • {Fore.GREEN}Sin límites de API ni cuotas{Style.RESET_ALL}")
+        print(f"  • {Fore.GREEN}Procesamiento completamente local{Style.RESET_ALL}")
+        print(f"  • {Fore.GREEN}Sin dependencias de Internet{Style.RESET_ALL}")
+        print(f"  • {Fore.GREEN}Sin rotaciones ni delays{Style.RESET_ALL}")
+        print()
+
+        try:
+            # Importar y ejecutar la Fase 2 con OLLAMA
+            from fase2_clasificacion_ollama import GestorFase2OLLAMA
+
+            gestor = GestorFase2OLLAMA()
+
+            # Verificar que OLLAMA esté funcionando
+            if not gestor.inicializar_motor_ollama():
+                print(f"\n{Fore.RED}[ERROR] OLLAMA no está disponible o configurado{Style.RESET_ALL}")
+                print(f"{Fore.YELLOW}[SOLUCIÓN] Verificar que OLLAMA esté instalado y funcionando:{Style.RESET_ALL}")
+                print(f"  1. Instalar OLLAMA: https://ollama.com/")
+                print(f"  2. Iniciar servicio: ollama serve")
+                print(f"  3. Instalar modelo: ollama pull llama3.2")
+                input(f"\n{Fore.CYAN}Presione Enter para continuar...{Style.RESET_ALL}")
+                return False
+
+            # Ejecutar el menú interactivo de OLLAMA
+            gestor.ejecutar()
+
+            self.session_data['operaciones_realizadas'].append({
+                'timestamp': datetime.now().isoformat(),
+                'operacion': 'fase2_clasificacion_ollama',
+                'estado': 'completado'
+            })
+
+            print(f"\n{Fore.GREEN}[OK] Sesión OLLAMA completada{Style.RESET_ALL}")
+            return True
+
+        except ImportError as e:
+            print(f"\n{Fore.RED}[ERROR] No se pudo importar Fase 2 OLLAMA{Style.RESET_ALL}")
+            print(f"{Fore.YELLOW}[INFO] Verificar que motor_clasificacion_ollama.py y fase2_clasificacion_ollama.py estén disponibles{Style.RESET_ALL}")
+            print(f"{Fore.RED}Detalles: {e}{Style.RESET_ALL}")
+            input(f"\n{Fore.CYAN}Presione Enter para continuar...{Style.RESET_ALL}")
+            return False
+        except Exception as e:
+            print(f"{Fore.RED}[ERROR] Error inesperado en la Fase 2 OLLAMA: {e}{Style.RESET_ALL}")
+            input(f"\n{Fore.CYAN}Presione Enter para continuar...{Style.RESET_ALL}")
+            return False
+
     def ejecutar_fase3(self):
-        """Placeholder para la Fase 3: Organizacion y metadatos."""
+        """Ejecuta la Fase 3: Organización física y metadatos."""
         print(f"\n{Fore.BLUE}{Style.BRIGHT}FASE 3: ORGANIZACION Y METADATOS{Style.RESET_ALL}")
         print("="*60)
-        print(f"{Fore.YELLOW}[!] Esta funcionalidad estara disponible proximamente{Style.RESET_ALL}")
-        print("La Fase 3 incluira:")
-        print("  • Organizacion fisica en carpetas")
-        print("  • Escritura de metadatos en PDFs")
-        print("  • Estructura inteligente de biblioteca")
-        input(f"\n{Fore.CYAN}Presione Enter para continuar...{Style.RESET_ALL}")
+
+        try:
+            # Importar y ejecutar la Fase 3
+            from fase3_organizacion_metadatos import GestorFase3
+
+            gestor = GestorFase3()
+            resultado = gestor.ejecutar()
+
+            if resultado:
+                self.session_data['operaciones_realizadas'].append({
+                    'timestamp': datetime.now().isoformat(),
+                    'operacion': 'fase3_organizacion_metadatos',
+                    'estado': 'exitoso'
+                })
+                print(f"\n{Fore.GREEN}[OK] Fase 3 completada exitosamente{Style.RESET_ALL}")
+            else:
+                print(f"\n{Fore.YELLOW}[INFO] Fase 3 no se completo o fue cancelada{Style.RESET_ALL}")
+
+            return resultado
+
+        except ImportError as e:
+            print(f"{Fore.RED}[ERROR] No se puede importar el modulo de la Fase 3{Style.RESET_ALL}")
+            print(f"{Fore.RED}Detalles: {e}{Style.RESET_ALL}")
+            print(f"\n{Fore.YELLOW}Para usar la Fase 3 instale las dependencias:{Style.RESET_ALL}")
+            print(f"  pip install PyPDF2")
+            input(f"\n{Fore.CYAN}Presione Enter para continuar...{Style.RESET_ALL}")
+            return False
+        except Exception as e:
+            print(f"{Fore.RED}[ERROR] Error inesperado en la Fase 3: {e}{Style.RESET_ALL}")
+            input(f"\n{Fore.CYAN}Presione Enter para continuar...{Style.RESET_ALL}")
+            return False
 
     def mostrar_configuracion(self):
         """Muestra y permite modificar la configuracion del sistema."""
@@ -525,10 +610,11 @@ class EcosistemaPDFMenu:
         print("  • Rotacion automatica de API keys para alta disponibilidad")
         print()
 
-        print(f"{Fore.CYAN}FASE 3 - ORGANIZACION Y METADATOS (Proximamente):{Style.RESET_ALL}")
+        print(f"{Fore.CYAN}FASE 3 - ORGANIZACION Y METADATOS [DISPONIBLE]:{Style.RESET_ALL}")
         print("  • Organiza fisicamente los PDFs en estructura de carpetas")
         print("  • Escribe metadatos (keywords) directamente en los PDFs")
         print("  • Hace los archivos auto-descriptivos y portables")
+        print("  • Integracion automatica con resultados de Fase 2")
         print()
 
         print("ARCHIVOS IMPORTANTES:")
@@ -550,7 +636,7 @@ class EcosistemaPDFMenu:
                 self.mostrar_estado_sistema()
                 self.mostrar_menu_principal()
 
-                opcion = input(f"{Fore.CYAN}{Style.BRIGHT}>> Seleccione una opcion (0-7): {Style.RESET_ALL}").strip()
+                opcion = input(f"{Fore.CYAN}{Style.BRIGHT}>> Seleccione una opcion (0-7, 3b): {Style.RESET_ALL}").strip()
 
                 if opcion == "0":
                     self._salir_programa()
@@ -561,6 +647,8 @@ class EcosistemaPDFMenu:
                     self.ejecutar_fase1()
                 elif opcion == "3":
                     self.ejecutar_fase2()
+                elif opcion == "3b":
+                    self.ejecutar_fase2_ollama()
                 elif opcion == "4":
                     self.ejecutar_fase3()
                 elif opcion == "5":
@@ -570,7 +658,7 @@ class EcosistemaPDFMenu:
                 elif opcion == "7":
                     self.mostrar_ayuda()
                 else:
-                    print(f"{Fore.RED}[ERROR] Opcion invalida. Seleccione un numero del 0 al 7.{Style.RESET_ALL}")
+                    print(f"{Fore.RED}[ERROR] Opcion invalida. Seleccione: 0-7 o 3b.{Style.RESET_ALL}")
                     input(f"{Fore.CYAN}Presione Enter para continuar...{Style.RESET_ALL}")
 
         except KeyboardInterrupt:
